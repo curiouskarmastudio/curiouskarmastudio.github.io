@@ -11,7 +11,6 @@
     if (sub) {
       var where = sub.getAttribute('data-location') || 'unknown';
       window.dataLayer.push({ event: 'subscribe_click', location: where });
-      if (window.gtag) { window.gtag('event', 'subscribe_click', { location: where }); }
       return;
     }
 
@@ -28,7 +27,6 @@
       holder.replaceChild(iframe, facade);
       iframe.focus();
       window.dataLayer.push({ event: 'video_play', video_id: id });
-      if (window.gtag) { window.gtag('event', 'video_play', { video_id: id }); }
     }
   });
 })();

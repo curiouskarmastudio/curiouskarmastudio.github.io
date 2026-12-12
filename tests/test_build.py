@@ -223,8 +223,9 @@ class BuildTests(unittest.TestCase):
 
     def test_site_js_events(self):
         js = (self.out / "assets/site.js").read_text()
-        self.assertIn("subscribe_click", js)
-        self.assertIn("video_play", js)
+        self.assertIn("dataLayer.push({ event: 'subscribe_click'", js)
+        self.assertIn("dataLayer.push({ event: 'video_play'", js)
+        self.assertNotIn("gtag('event'", js)
         self.assertIn("youtube-nocookie.com/embed/", js)
 
 
