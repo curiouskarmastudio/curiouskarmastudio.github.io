@@ -65,7 +65,7 @@ def home(ctx: Context) -> str:
 <p class="lede">{esc(cfg.tagline)}</p>
 <div class="cta-row">{subscribe_link(cfg, "hero", "Subscribe on YouTube", "btn btn-primary btn-big")}{ig}</div>
 <div class="avatar-line"><img class="avatar" src="{esc(cfg.avatar_url)}" width="72" height="72" alt="{esc(cfg.site_name)} channel avatar" loading="eager">
-<span>New stories every week on the channel.</span></div>
+<span>New episodes every day on YouTube.</span></div>
 </div>
 <div class="hero-art">{bolt_svg()}<p class="caption">Fig. 0 &mdash; Bolt, lab assistant. Handle with curiosity.</p></div>
 </section>"""

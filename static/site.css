@@ -112,7 +112,7 @@ h3 { font-size: 1.05rem; font-weight: 600; }
 .sheet:nth-child(even):hover { transform: rotate(.7deg) translateY(-3px); }
 .sheet:hover { transform: rotate(-.7deg) translateY(-3px); box-shadow: 8px 9px 0 rgba(0, 0, 0, .4), inset 0 0 0 4px var(--paper), inset 0 0 0 5px rgba(29, 24, 64, .25); }
 .sheet a:focus-visible { outline-offset: 0; }
-.sheet-fig { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 1.5px solid var(--ink); background: var(--ink); }
+.sheet-fig { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1.5px solid var(--ink); background: var(--ink); }
 .sheet-fig img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sheet-label { position: absolute; left: 0; top: 0; background: var(--paper); color: var(--ink); font-size: .72rem; font-weight: 700; letter-spacing: .08em; padding: .1rem .5rem; border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
 .sheet-body { padding: .7rem .2rem .2rem; }
