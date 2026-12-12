@@ -28,6 +28,6 @@ A feed failure does not fail the run. Durations are not in the feed; add `durati
 
 - Instagram: set `instagram_url` in `site.config.json`. All Instagram buttons/links/icons render only when it is non-empty.
 - Hide a video: add its id to `hidden_ids` in `site.config.json`. It is not rendered or listed in the sitemap.
-- Analytics: page views load via the direct gtag snippet (`ga4_id`, emitted after the Tag Manager snippet; empty disables it).
-  `assets/site.js` pushes `subscribe_click` (with `location`) and `video_play` (with `video_id`) to `dataLayer` only. The GA4 events are sent by GTM tags "GA4 - subscribe_click" and "GA4 - video_play" (Custom Event triggers on the dataLayer).
-  Never add a GA4 page-view/Google Tag inside GTM, and never re-add gtag event calls in `site.js`, or data double counts.
+- Analytics: all GA4 tracking lives in GTM container `GTM-PRCVF5GR`. Page views come from the "GA4 - Google tag" on Initialization - All Pages. `assets/site.js` pushes `subscribe_click` (with `location`) and `video_play` (with `video_id`) to `dataLayer` only, and GTM sends them via the "GA4 - subscribe_click" and "GA4 - video_play" event tags (Custom Event triggers).
+  `ga4_id` in `site.config.json` stays empty: the direct gtag snippet is off. Only set `ga4_id` if GTM is removed, otherwise page views double count.
+  Never re-add gtag event calls in `site.js`, or data double counts.
