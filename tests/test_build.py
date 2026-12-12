@@ -149,18 +149,22 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn("Bear &amp; Bunny", (self.out / rel).read_text(encoding="utf-8"))
 
     def test_instagram_absent_when_empty(self):
-        for rel in self.pages:
-            self.assertNotIn("instagram", (self.out / rel).read_text(encoding="utf-8").lower(), rel)
+        cfg = config(instagram_url="")
+        with tempfile.TemporaryDirectory() as tmp:
+            pages = build(cfg, real_videos(cfg), Path(tmp))
+            for rel in pages:
+                text = (Path(tmp) / rel).read_text(encoding="utf-8").lower()
+                self.assertNotIn("instagram", text, rel)
 
     def test_instagram_present_when_set(self):
-        cfg = config(instagram_url="https://www.instagram.com/curiouskarma/")
+        url = "https://www.instagram.com/curiouskarma/"
+        cfg = config(instagram_url=url)
         with tempfile.TemporaryDirectory() as tmp:
             build(cfg, real_videos(cfg), Path(tmp))
             home = (Path(tmp) / "index.html").read_text(encoding="utf-8")
-            self.assertIn("https://www.instagram.com/curiouskarma/", home)
+            self.assertIn(url, home)
             self.assertIn("Follow on Instagram", home)
-            self.assertIn("https://www.instagram.com/curiouskarma/",
-                          (Path(tmp) / "about/index.html").read_text(encoding="utf-8"))
+            self.assertIn(url, (Path(tmp) / "about/index.html").read_text(encoding="utf-8"))
 
     def test_hidden_ids_not_published(self):
         hidden = self.videos[0].id
