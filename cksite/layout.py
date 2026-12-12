@@ -62,6 +62,18 @@ def gtm_head(gtm_id: str) -> str:
             "<!-- End Google Tag Manager -->")
 
 
+def ga4_head(ga4_id: str) -> str:
+    """Direct gtag.js snippet; empty when no GA4 id is configured."""
+    if not ga4_id:
+        return ""
+    g = esc(ga4_id)
+    return ("\n<!-- Google Analytics 4 -->\n"
+            f'<script async src="https://www.googletagmanager.com/gtag/js?id={g}"></script>\n'
+            "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
+            f"gtag('js',new Date());gtag('config','{g}');</script>\n"
+            "<!-- End Google Analytics 4 -->")
+
+
 def gtm_noscript(gtm_id: str) -> str:
     g = esc(gtm_id)
     return ("<!-- Google Tag Manager (noscript) -->\n"
@@ -152,7 +164,7 @@ def render_page(ctx: Context, *, title: str, description: str, path: str, body: 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{esc(FONTS_URL)}">
 <link rel="stylesheet" href="/assets/site.css">
-{gtm_head(cfg.gtm_id)}
+{gtm_head(cfg.gtm_id)}{ga4_head(cfg.ga4_id)}
 {ld}
 </head>
 <body>

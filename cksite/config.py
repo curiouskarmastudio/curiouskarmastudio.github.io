@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -33,6 +34,7 @@ class Config:
     series: tuple[Series, ...]
     fallback_series: Series
     instagram_url: str = ""
+    ga4_id: str = ""
     hidden_ids: frozenset[str] = field(default_factory=frozenset)
 
     @property
@@ -54,9 +56,15 @@ def _series(raw: dict[str, Any]) -> Series:
     )
 
 
+_GA4_RE = re.compile(r"^G-[A-Z0-9]+$")
+
+
 def load_config(path: str | Path) -> Config:
     """Read and validate the JSON config file at ``path``."""
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    ga4_id = raw.get("ga4_id", "") or ""
+    if not isinstance(ga4_id, str) or (ga4_id and not _GA4_RE.fullmatch(ga4_id)):
+        raise ValueError(f"invalid ga4_id: {ga4_id!r} (expected G-XXXXXXXX or empty)")
     return Config(
         site_url=raw["site_url"],
         site_name=raw["site_name"],
@@ -67,6 +75,7 @@ def load_config(path: str | Path) -> Config:
         instagram_url=raw.get("instagram_url", "") or "",
         avatar_url=raw["avatar_url"],
         gtm_id=raw["gtm_id"],
+        ga4_id=ga4_id,
         google_site_verification=raw["google_site_verification"],
         series=tuple(_series(s) for s in raw.get("series", ())),
         fallback_series=_series(

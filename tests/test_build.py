@@ -69,7 +69,7 @@ class BuildTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls._tmp = tempfile.TemporaryDirectory()
         cls.out = Path(cls._tmp.name)
-        cls.cfg = config()
+        cls.cfg = config(ga4_id="G-VJYPNY3L2Y")
         cls.videos = real_videos(cls.cfg)
         cls.pages = build(cls.cfg, cls.videos, cls.out)
 
@@ -100,8 +100,29 @@ class BuildTests(unittest.TestCase):
                                     for l in s.links))
                 self.assertTrue(any(m.get("property") == "og:title" for m in s.metas))
                 self.assertTrue(any(m.get("name") == "twitter:card" for m in s.metas))
-                self.assertNotIn("gtag(", text)
-                self.assertNotIn("googletagmanager.com/gtag/js", text)
+                self.assertEqual(text.count("googletagmanager.com/gtag/js?id=G-VJYPNY3L2Y"), 1)
+                self.assertEqual(text.count("gtag('config','G-VJYPNY3L2Y')"), 1)
+
+    def test_no_gtag_when_ga4_id_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            cfg = config(ga4_id="")
+            pages = build(cfg, self.videos, out)
+            for rel in pages:
+                text = (out / rel).read_text(encoding="utf-8")
+                self.assertNotIn("gtag/js", text, rel)
+                self.assertNotIn("gtag(", text, rel)
+                self.assertIn("GTM-PRCVF5GR", text, rel)
+
+    def test_ga4_id_validation(self):
+        from cksite.config import load_config
+        base = json.loads((Path(__file__).resolve().parent.parent / "site.config.json").read_text())
+        for bad in ("UA-1", "G-abc", "G-", "G-A B"):
+            with tempfile.TemporaryDirectory() as tmp:
+                p = Path(tmp) / "c.json"
+                p.write_text(json.dumps({**base, "ga4_id": bad}))
+                with self.assertRaises(ValueError, msg=bad):
+                    load_config(p)
 
     def test_unique_titles_and_descriptions(self):
         titles, descs = set(), set()

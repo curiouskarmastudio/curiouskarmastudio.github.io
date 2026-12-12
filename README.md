@@ -28,5 +28,5 @@ A feed failure does not fail the run. Durations are not in the feed; add `durati
 
 - Instagram: set `instagram_url` in `site.config.json`. All Instagram buttons/links/icons render only when it is non-empty.
 - Hide a video: add its id to `hidden_ids` in `site.config.json`. It is not rendered or listed in the sitemap.
-- Analytics: GA4 is configured inside Google Tag Manager (`gtm_id`); the site has no direct gtag.js snippet.
-  `assets/site.js` pushes `subscribe_click` (with `location`) and `video_play` (with `video_id`) to `dataLayer`.
+- Analytics: GA4 is loaded directly via `ga4_id` (gtag.js, emitted after the Tag Manager snippet; empty disables it). Do NOT also publish a GA4 Google Tag inside the GTM container, or page views will be counted twice.
+  `assets/site.js` pushes `subscribe_click` (with `location`) and `video_play` (with `video_id`) to `dataLayer` and, when present, to `gtag`.
