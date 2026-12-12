@@ -5,7 +5,7 @@
   "channel_id": "UCLiRjp3UYuxCTdVplCq4vSg",
   "youtube_url": "https://www.youtube.com/@CuriousKarmaStudio",
   "subscribe_url": "https://www.youtube.com/@CuriousKarmaStudio?sub_confirmation=1",
-  "instagram_url": "",
+  "instagram_url": "https://www.instagram.com/curiouskarmastudio/",
   "avatar_url": "https://yt3.googleusercontent.com/LECiTYrEqHTSLmRbr17KGub4hrDFcXbkjGt9WXuUcDT3e5eG-dR9CK0LhvTQM2kwTZvGUvvjBg4=s900-c-k-c0x00ffffff-no-rj",
   "gtm_id": "GTM-PRCVF5GR",
   "google_site_verification": "WOBXdCHHHi6QMxTlrDbaDSst6dImcnM2HEl_u0uimQo",
@@ -14,19 +14,39 @@
       "slug": "who-invented",
       "name": "Who Invented It?",
       "blurb": "The surprising, often hilarious true origins of everyday things, from candy canes to credit cards, and the myths we all believed along the way.",
-      "keywords": ["who invented", "history", "real story", "started with", "why do we", "rudolph", "candy cane", "norad"]
+      "keywords": [
+        "who invented",
+        "history",
+        "real story",
+        "started with",
+        "why do we",
+        "rudolph",
+        "candy cane",
+        "norad"
+      ]
     },
     {
       "slug": "bolt",
       "name": "Bolt the AI Robot",
       "blurb": "Meet Bolt, a well-meaning AI robot who takes every instruction far too literally. Cue chaos, cleanup and a lot of wrapping paper.",
-      "keywords": ["bolt", "too literal", "gone wrong", "wrap the presents", "bakes"]
+      "keywords": [
+        "bolt",
+        "too literal",
+        "gone wrong",
+        "wrap the presents",
+        "bakes"
+      ]
     },
     {
       "slug": "ai-explained",
       "name": "AI Explained Simply",
       "blurb": "How AI tools like ChatGPT and agents actually work, explained in plain English with zero jargon and a little humor.",
-      "keywords": ["ai", "chatgpt", "agent", "explained"]
+      "keywords": [
+        "ai",
+        "chatgpt",
+        "agent",
+        "explained"
+      ]
     }
   ],
   "fallback_series": {
