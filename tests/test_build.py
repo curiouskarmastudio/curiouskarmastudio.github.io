@@ -8,7 +8,7 @@ import unittest
 from html.parser import HTMLParser
 from pathlib import Path
 
-from tests.helpers import build, config, real_videos, video
+from tests.helpers import build, config, fixture_videos, video
 
 
 class _Scan(HTMLParser):
@@ -70,7 +70,7 @@ class BuildTests(unittest.TestCase):
         cls._tmp = tempfile.TemporaryDirectory()
         cls.out = Path(cls._tmp.name)
         cls.cfg = config(ga4_id="G-VJYPNY3L2Y")
-        cls.videos = real_videos(cls.cfg)
+        cls.videos = fixture_videos()
         cls.pages = build(cls.cfg, cls.videos, cls.out)
 
     @classmethod
@@ -140,12 +140,21 @@ class BuildTests(unittest.TestCase):
             s, _ = scan(self.out / rel)
             for block in s.ld:
                 json.loads(block)
-        s, _ = scan(self.out / f"videos/{self.videos[0].id}/index.html")
+        s, _ = scan(self.out / "videos/LONGVID0001/index.html")
         types = [json.loads(b)["@type"] for b in s.ld]
         self.assertEqual(types, ["VideoObject", "BreadcrumbList"])
         vo = json.loads(s.ld[0])
         self.assertEqual(vo["duration"], "PT8M36S")
+        self.assertEqual(vo["uploadDate"], "2026-03-02T10:00:00Z")
         self.assertTrue(vo["thumbnailUrl"].startswith("https://i.ytimg.com/vi/"))
+
+    def test_json_ld_omits_duration_when_unknown(self):
+        s, _ = scan(self.out / "videos/NODURVID001/index.html")
+        types = [json.loads(b)["@type"] for b in s.ld]
+        self.assertEqual(types, ["VideoObject", "BreadcrumbList"])
+        vo = json.loads(s.ld[0])
+        self.assertNotIn("duration", vo)
+        self.assertEqual(vo["name"], "Video without duration")
 
     def test_sitemap_lists_every_page_and_only_https_site_urls(self):
         xml = (self.out / "sitemap.xml").read_text(encoding="utf-8")
@@ -172,7 +181,7 @@ class BuildTests(unittest.TestCase):
     def test_instagram_absent_when_empty(self):
         cfg = config(instagram_url="")
         with tempfile.TemporaryDirectory() as tmp:
-            pages = build(cfg, real_videos(cfg), Path(tmp))
+            pages = build(cfg, fixture_videos(), Path(tmp))
             for rel in pages:
                 text = (Path(tmp) / rel).read_text(encoding="utf-8").lower()
                 self.assertNotIn("instagram", text, rel)
@@ -181,17 +190,26 @@ class BuildTests(unittest.TestCase):
         url = "https://www.instagram.com/curiouskarma/"
         cfg = config(instagram_url=url)
         with tempfile.TemporaryDirectory() as tmp:
-            build(cfg, real_videos(cfg), Path(tmp))
-            home = (Path(tmp) / "index.html").read_text(encoding="utf-8")
+            build(cfg, fixture_videos(), Path(tmp))
+            home =(Path(tmp) / "index.html").read_text(encoding="utf-8")
             self.assertIn(url, home)
             self.assertIn("Follow on Instagram", home)
             self.assertIn(url, (Path(tmp) / "about/index.html").read_text(encoding="utf-8"))
 
     def test_hidden_ids_not_published(self):
-        hidden = self.videos[0].id
+        from cksite.videos import load_videos
+        hidden = "LONGVID0001"
         cfg = config(hidden_ids=frozenset({hidden}))
         with tempfile.TemporaryDirectory() as tmp:
-            pages = build(cfg, real_videos(cfg), Path(tmp))
+            data = Path(tmp) / "videos.json"
+            data.write_text(json.dumps([
+                {"id": v.id, "title": v.raw_title, "kind": v.kind,
+                 "published": v.published.isoformat() if v.published else None,
+                 "duration_seconds": v.duration_seconds, "description": v.description}
+                for v in self.videos]), encoding="utf-8")
+            loaded = load_videos(data, cfg.hidden_ids)
+            self.assertNotIn(hidden, [v.id for v in loaded])
+            pages = build(cfg, loaded, Path(tmp) / "site")
             self.assertNotIn(f"videos/{hidden}/index.html", pages)
 
     def test_html_escaping(self):

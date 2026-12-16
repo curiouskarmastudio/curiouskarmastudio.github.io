@@ -11,7 +11,7 @@ for p in (ROOT, ROOT / "scripts"):
 
 from cksite.config import Config, load_config  # noqa: E402
 from cksite.site import build_site  # noqa: E402
-from cksite.videos import Video, load_videos, parse_date  # noqa: E402
+from cksite.videos import Video, parse_date, sort_videos  # noqa: E402
 
 
 def config(**overrides) -> Config:
@@ -19,8 +19,20 @@ def config(**overrides) -> Config:
     return replace(load_config(ROOT / "site.config.json"), **overrides)
 
 
-def real_videos(cfg: Config) -> list[Video]:
-    return load_videos(ROOT / "data" / "videos.json", cfg.hidden_ids)
+def fixture_videos() -> list[Video]:
+    """Small fixed video list for build tests; independent of data/videos.json.
+
+    Returns a fresh list each call, sorted newest first like the real loader.
+    """
+    return sort_videos([
+        video("LONGVID0001", "Long video #ai", kind="video",
+              published="2026-03-02T10:00:00Z", duration=516,
+              description="First paragraph of the long video.\n\nSecond paragraph."),
+        video("NODURVID001", "Video without duration", kind="video",
+              published="2026-02-01T10:00:00Z", duration=None),
+        video("SHORTVID001", "Short clip #shorts", kind="short",
+              published="2026-01-15T10:00:00Z", duration=45),
+    ])
 
 
 def build(cfg: Config, videos: list[Video], out: Path) -> list[str]:
